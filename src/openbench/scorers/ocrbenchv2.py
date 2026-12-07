@@ -15,7 +15,11 @@ from openbench.metrics.grouped import grouped
 
 # Optional dependencies for TEDS (Tree Edit Distance Similarity)
 try:
-    from apted import APTED, Config  # type: ignore[import-untyped, import-not-found]
+    try:
+        # The same distances as apted, from a compiled kernel.
+        from lynxteds.apted import APTED, Config  # type: ignore
+    except ImportError:
+        from apted import APTED, Config  # type: ignore
     from lxml import html  # type: ignore[import-untyped]
 
     TEDS_AVAILABLE = True
