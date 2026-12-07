@@ -15,12 +15,23 @@ from openbench.metrics.grouped import grouped
 
 # Optional dependencies for TEDS (Tree Edit Distance Similarity)
 try:
-    from apted import APTED, Config  # type: ignore[import-untyped, import-not-found]
+    try:
+        # The same distances as apted, from a compiled kernel.
+        from lynxteds.apted import APTED, Config  # type: ignore
+    except ImportError:
+        from apted import APTED, Config  # type: ignore
     from lxml import html  # type: ignore[import-untyped]
 
     TEDS_AVAILABLE = True
 except ImportError:
     TEDS_AVAILABLE = False
+
+# The same distance as the loop in levenshtein_distance, compiled, when rapidfuzz
+# is installed.
+try:
+    from rapidfuzz.distance import Levenshtein as _rf_levenshtein  # type: ignore
+except ImportError:
+    _rf_levenshtein = None  # type: ignore
 
 
 # Category definitions
@@ -152,6 +163,8 @@ def get_capability(category: str) -> str:
 
 def levenshtein_distance(s1: str, s2: str) -> int:
     """Calculate Levenshtein distance between two strings."""
+    if _rf_levenshtein is not None:
+        return int(_rf_levenshtein.distance(s1, s2))
     if len(s1) < len(s2):
         return levenshtein_distance(s2, s1)
 
