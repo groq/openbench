@@ -62,9 +62,11 @@ set, you can try one MMLU sample against the EU endpoint:
 
 ```bash
 GREENPT_BASE_URL=https://api.greenpt.ai/v1 \
-  bench eval mmlu --model openai-api/greenpt/glm-5.3-flash --limit 1
+  bench eval mmlu --model openai-api/greenpt/deepseek-v4.1-flash-1214 --limit 1
 ```
 
+To compare the same sample with GLM, change the model argument to
+`openai-api/greenpt/glm-5.4`. Both examples use the EU catalog.
 Set the base URL to the API root, without `/chat/completions`. If you change
 regions, check that the model is [available on that host](https://docs.greenpt.ai/regions).
 The sample makes a real provider request and may incur inference charges.
