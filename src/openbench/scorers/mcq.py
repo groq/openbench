@@ -23,6 +23,15 @@ from openbench.utils.text import (
 )
 
 
+# The format the prompts ask for on the last line: "Answer: C", with optional
+# Markdown or LaTeX around the letter.
+ANSWER_LINE_PATTERN = re.compile(
+    r"\bAnswer[*_]*\s*:"
+    r"(?:[\s*_$\\(\[{]|boxed|text(?:bf)?|math(?:rm|bf))*"
+    r"([A-Z])(?![A-Za-z])",
+    re.IGNORECASE,
+)
+
 # Adapted from https://github.com/openai/gpt-oss
 # Comprehensive patterns for extracting MCQ answers, ordered by priority
 MCQ_PATTERNS = [
@@ -43,11 +52,11 @@ MCQ_PATTERNS = [
         r"""(?ix)           # ignore case, allow verbose mode
         ^\s*                        # optional leading whitespace
         (?:\*{1,2}|_{1,2})?         # optional markdown wrapper
-        Answer:?                    # the word 'answer' with optional colon
+        Answer\b:?                  # the word 'answer' with optional colon
         (?:\*{1,2}|_{1,2})?         # optional markdown wrapper again
         \s*:?\s*                    # optional colon with optional spaces
         (?:\*{1,2}|_{1,2})?         # optional markdown wrapper before letter
-        ([A-Z])                     # capture the letter
+        ([A-Z])(?![A-Za-z])         # capture the letter, not the start of a word
         (?:\*{1,2}|_{1,2})?         # optional markdown wrapper after letter
         \s*                         # optional trailing whitespace
     """,
@@ -119,6 +128,11 @@ def extract_mcq_answer(text: str) -> Optional[str]:
     """
     if not text:
         return None
+
+    # The last line in the requested format is the final answer
+    answer_lines = ANSWER_LINE_PATTERN.findall(text)
+    if answer_lines:
+        return answer_lines[-1].upper()
 
     # Clean the text of markdown/latex formatting for some patterns
     cleaned_text = strip_md_latex(text)

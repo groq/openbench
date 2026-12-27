@@ -76,6 +76,40 @@ class TestMCQExtraction:
         assert extract_mcq_answer("answer: a") == "A"
         assert extract_mcq_answer("ANSWER: B") == "B"
 
+    def test_requested_format_wins_over_reasoning(self):
+        """The last "Answer: X" is used, whatever the reasoning before it says."""
+        for reasoning in (
+            "Answer seems to be A.",
+            "Answers A and B are wrong.",
+            "Answering this requires care.",
+            "Answer choice A is tempting.",
+            "Answer: A\nWait, that is wrong.",
+            "**Answer:** A\nWait, that is wrong.",
+            "I cannot answer a trick question.",
+        ):
+            for final in (
+                "Answer: C",
+                "answer: c",
+                "**Answer:** C",
+                "**Answer: C**",
+                "Answer: (C)",
+                "Answer: $C$",
+                r"Answer: $\boxed{\text{C}}$",
+                "Answer:\n**C**",
+                "Answer: C) Paris",
+            ):
+                assert extract_mcq_answer(f"{reasoning}\n\n{final}") == "C"
+
+    def test_start_of_a_word_is_not_an_answer(self):
+        """A letter is only read when it stands alone."""
+        assert extract_mcq_answer("Answer seems unclear") is None
+        assert extract_mcq_answer("Answering this is hard") is None
+        assert extract_mcq_answer("Answer: Cannot be determined") is None
+        assert extract_mcq_answer("Antwort: Beides ist falsch") is None
+        assert extract_mcq_answer("Answer: Option C") == "C"
+        assert extract_mcq_answer("Antwort: B") == "B"
+        assert extract_mcq_answer("الإجابة: ب") == "B"
+
     def test_no_answer_found(self):
         """Test when no answer is found."""
         assert extract_mcq_answer("No valid answer here") is None
