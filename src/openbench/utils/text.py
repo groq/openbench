@@ -286,7 +286,7 @@ def create_dynamic_multiple_choice_prompt(question: str, options: list[str]) -> 
 
 # Adapted from https://github.com/openai/simple-evals
 MULTILINGUAL_ANSWER_PATTERN_TEMPLATE = (
-    "(?i){}[ \t]*([A-D]|[أ-د]|[অ]|[ব]|[ড]|[ঢ]|[Ａ]|[Ｂ]|[Ｃ]|[Ｄ])"
+    "(?i){}[ \t]*([A-D]|[أ-د]|[অ]|[ব]|[ড]|[ঢ]|[Ａ]|[Ｂ]|[Ｃ]|[Ｄ])(?![A-Za-z])"
 )
 
 # All the different ways "Answer" is written in different languages.
